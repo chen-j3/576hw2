@@ -2,6 +2,60 @@
 
 //TODO: 
 //  Declare Map and Reduce Functions Here
+public class estimatePi {
+
+  //mapper generate a large number of random points and count how many of them fall inside the quarter circle 
+  public static class piMapper
+       extends Mapper<Object, Text, Text, DoubleWritable>{
+
+    private Random random = new Random();
+
+    public void map(Object key, Text value, Context context
+                    ) throws IOException, InterruptedException {
+      int totalPoints = Integer.parseInt(value.toString()); //points to generate per mapper
+      int pointsInCircle = 0; //keep track of points inside circle
+
+      //generate random points inside square
+      for (int i = 0; i < totalPoints; i++){
+        double x = random.nextDouble();
+        double y = random.nextDouble();
+
+        if (x * x + y * y <= 1) {
+          pointsInCircle++;
+        }
+      }
+
+      //ratio of points inside the circle
+      double ratioInCircle = (double) pointsInCircle / totalPoints;
+      //emit ratio
+      context.write(new Text(String.valueOf(totalPoints)), new DoubleWritable(ratioInCircle));
+    }
+  }
+
+  //reducer aggregate the counts from each mapper to compute the final estimate of Pi
+  public static class piReducer
+       extends Reducer<Text, DoubleWritable, Text, DoubleWritable> {
+    private DoubleWritable result = new DoubleWritable();
+
+    public void reduce(Text key, Iterable<DoubleWritable> values,
+                       Context context
+                       ) throws IOException, InterruptedException {
+      double sumOfRatio = 0;
+      double totalPoints = 0; //total of mappers
+
+      for (DoubleWritable val : values) {
+        sumOfRatio += val.get();
+        totalPoints++;
+      }
+
+      //calculate pi = 4*(inside cirlce points) / (total points)
+      double pi = 4 * (sumOfRatio / totalPoints);
+
+      //emit pi value
+      result.set(pi);
+      context.write(key, result);
+    }
+  }
 
 std::vector<KeyValue> data;
 int main(){
