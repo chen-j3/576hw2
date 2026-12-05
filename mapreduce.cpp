@@ -44,6 +44,23 @@ std::vector<KeyValue> read_data(std::string fname){
 std::vector<std::vector<KeyValue>> run_map(std::vector<std::vector<KeyValue>> data_split, void* map(void*), int workers){
   std::vector<std::vector<KeyValue>> kv;
 
+  // get data_split, map, workers
+  // parititon 0 --> thread 0 data --> map --> pthread_Join --> results
+  // threads vector
+  // store pthread_t objects
+
+  // each threaddata object stores key value objects
+  // for each worker i
+  //   thread_data[i] threadId = i
+  //   thread_data[i] data = data_split[i]
+
+  // start map worker
+  // create map threads
+  // call pthread_create
+
+  // map results from workers
+
+  // return results
   return kv;
 
 }
@@ -60,6 +77,22 @@ std::vector<std::vector<KeyValue>> run_map(std::vector<std::vector<KeyValue>> da
 
 std::vector<std::vector<KeyValue>> run_shuffle(std::vector<std::vector<KeyValue>> kvs, int mapworkers, int reduceworkers){
   std::vector<std::vector<KeyValue>> kv;
+
+  // combine map outputs
+  // for each map worker
+  //   for each key value in kvs
+  //     append key value object
+
+  // sort vecotr by key
+
+  // split sorted vector among reduce workers
+  // for each reduce worker 
+  //   remaining elements = combined size - position
+  //   remaining workers
+  //   size = remaining elements / remaining workers
+  //  same keys together
+  //  check if end is less than combined size
+
 
   return kv;
 
@@ -78,6 +111,15 @@ std::vector<std::vector<KeyValue>> run_shuffle(std::vector<std::vector<KeyValue>
 
 std::vector<std::vector<KeyValue>> run_reduce(std::vector<std::vector<KeyValue>> shuffled_split, void* reduce(void*), int workers){
   std::vector<std::vector<KeyValue>> kv;
+
+  // store threads
+  // store thread arguemnts
+  // initualize reduce workers
+  // for each worker i
+  //   call pthread_create
+  //   check __cpp_threadsafe_static_init
+  //   wait for workers
+  // collect results
 
   return kv;
 
@@ -101,6 +143,37 @@ std::vector<std::vector<KeyValue>> run_reduce(std::vector<std::vector<KeyValue>>
 
 std::vector<KeyValue> runMapReduce(int mapworkers, int reduceworkers, void* map(void*), void* reduce(void*)){
    std::vector<KeyValue> kv;
+  // partition input data: split into maptworkers partitions
+  // split data
+  // mapworkers
+  // parition size
+  // chunk_size = total number of elements / mapworkers
+  // remainder = total number of elements mod mapwrokesr
+  // distribute data 
+  // for each map worker i:
+  //   size = chunk_size
 
+  //   if i is less than remainder:
+  //     increase size by 1
+
+  //   repeat size times:
+  //     add data at position to worker i position
+  //     incrememnent position
+
+  // run_map: map results
+  // map_results = run_map()
+
+  // run_shuffle: combine, sort, partition
+  // shuffled_results = run_shuffle()
+
+  // run_reduce: receive reduce results
+  // reduce_results = run_reduce()
+  
+  // combine reduce results
+  // for each worker output in reduce results
+  //   for each key value
+  //     append key value to kv
+  
+  
   return kv;
 }
